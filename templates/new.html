@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block c %}
+<h4>Report an issue</h4>
+<form method="post" enctype="multipart/form-data" class="row g-3">
+<div class="col-md-6 vstack gap-2">
+<select class="form-select" name="category">{% for c in CATS %}<option>{{c}}</option>{% endfor %}</select>
+<textarea class="form-control" name="description" rows="4" placeholder="Describe the problem" required></textarea>
+<select class="form-select" name="manager_id"><option value="">Auto-tag responsible manager (recommended)</option>
+{% for m in managers %}<option value="{{m.id}}">{{m.name}} – {{m.department}}</option>{% endfor %}</select>
+<input class="form-control" type="file" name="image" accept="image/*" required>
+<div class="input-group"><input class="form-control" name="address" id="addr" placeholder="Street address / landmark" required><button type="button" class="btn btn-outline-secondary" onclick="find()">Find on map</button></div>
+<input type="hidden" name="lat" id="lat"><input type="hidden" name="lng" id="lng">
+<button class="btn btn-warning">Submit report</button></div>
+<div class="col-md-6"><div id="map"></div><small class="text-muted">Click the map to set the location.</small></div></form>{% endblock %}
+{% block s %}<script>
+const map=L.map('map').setView([12.9716,77.5946],13);let m;
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+function setp(p){lat.value=p.lat;lng.value=p.lng;if(m)m.setLatLng(p);else m=L.marker(p).addTo(map)}
+map.on('click',e=>{setp(e.latlng);rev(e.latlng)});
+navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{const q={lat:p.coords.latitude,lng:p.coords.longitude};map.setView(q,16);setp(q);rev(q)});
+async function rev(p){try{const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${p.lat}&lon=${p.lng}`)).json();if(j.display_name)addr.value=j.display_name}catch(e){}}
+async function find(){try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(addr.value))).json();if(j[0]){const p={lat:+j[0].lat,lng:+j[0].lon};map.setView(p,17);setp(p)}else alert('Address not found - click the map instead')}catch(e){alert('Search failed')}}
+</script>{% endblock %}

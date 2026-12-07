@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block c %}
+<h4>Neighbourhood issues</h4><div id="map" class="mb-3"></div>
+<div class="list-group">{% for r in rows %}
+<a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{url_for('view',rid=r.id)}}">
+<span>#{{r.id}} {{r.category}} <small class="text-muted">{{r.address or r.description[:70]}}</small></span>
+<span><span class="badge bg-secondary">{{r.status}}</span> <span class="badge bg-danger">sev {{r.severity}}</span>
+{% if r.conf %}<span class="badge bg-success">+{{r.conf}} verified</span>{% endif %}</span></a>
+{% else %}<div class="text-muted">No reports yet.</div>{% endfor %}</div>{% endblock %}
+{% block s %}<script>
+const map=L.map('map').setView([12.9716,77.5946],12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+const col={open:'red',reopened:'darkred',awaiting_confirmation:'orange',completed:'green'};
+fetch('/api/reports').then(r=>r.json()).then(a=>{a.forEach(r=>L.circleMarker([r.latitude,r.longitude],
+{radius:6+r.severity*2,color:col[r.status]||'blue'}).addTo(map).bindPopup(`<a href="/r/${r.id}">#${r.id} ${r.category}</a><br>${r.status} · ${r.conf} verifications`));
+if(a.length)map.fitBounds(a.map(r=>[r.latitude,r.longitude]),{maxZoom:15,padding:[30,30]})});
+</script>{% endblock %}

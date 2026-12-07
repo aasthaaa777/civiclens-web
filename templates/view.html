@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block c %}
+<div class="row g-3"><div class="col-md-7"><div class="card"><div class="card-body">
+<h5>#{{r.id}} {{r.category}} <span class="badge bg-secondary">{{r.status}}</span> <span class="badge bg-danger">severity {{r.severity}}/5</span>
+{% if conf %}<span class="badge bg-success">verified by {{conf}} other report(s)</span>{% endif %}</h5>
+<p>{{r.description}}</p>{% if r.address %}<p>📍 {{r.address}}</p>{% endif %}<small class="text-muted">Reported by {{r.uname}} · {{r.created_at}}</small>
+<div class="row mt-2"><div class="col"><b>Before</b><img class="img-fluid" src="{{url_for('static',filename=r.image_url)}}"></div>
+{% if r.after_url %}<div class="col"><b>After (manager)</b><img class="img-fluid" src="{{url_for('static',filename=r.after_url)}}"></div>{% endif %}</div>
+{% if user and user.role=='manager' and user.id==r.manager_id and r.status in ('open','reopened') %}
+<form method="post" action="{{url_for('resolve',rid=r.id)}}" enctype="multipart/form-data" class="mt-3">
+<label>Upload photo of completed work</label><input class="form-control mb-2" type="file" name="image" accept="image/*" required>
+<button class="btn btn-success">Mark work done</button></form>{% endif %}
+{% if user and user.id==r.user_id and r.status=='awaiting_confirmation' %}
+<form method="post" action="{{url_for('confirm',rid=r.id)}}" class="mt-3 d-flex gap-2">
+<button name="satisfied" value="yes" class="btn btn-success">✔ Satisfied – close ticket</button>
+<button name="satisfied" value="no" class="btn btn-outline-danger">Not satisfied – reopen</button></form>{% endif %}
+</div></div></div>
+<div class="col-md-5 vstack gap-3">
+<div class="card"><div class="card-body"><h6>Responsible manager</h6>
+{% if r.mname %}<b>{{r.mname}}</b>{% if rep %}<br>Reputation: {{rep.score if rep.score is not none else 'n/a'}}{% if rep.score is not none %}%{% endif %}
+<small class="text-muted">({{rep.passed}} fulfilled, {{rep.failed}} failed/overdue)</small>{% endif %}{% else %}<span class="text-muted">Unassigned – no {{CATS[r.category][0]}} manager is registered yet</span>{% endif %}</div></div>
+{% if ai %}<div class="card"><div class="card-body"><h6>Automated text check <small class="text-muted">(keyword matching, no AI model connected)</small></h6>Keyword match: {{ai.detected_category}} ({{(ai.confidence*100)|round|int}}%)<br>{{ai.summary}}</div></div>{% endif %}
+<div class="card"><div class="card-body"><h6>History</h6>{% for h in hist %}<div>{{h.timestamp}} – {{h.status}}</div>{% endfor %}</div></div></div></div>{% endblock %}

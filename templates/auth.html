@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block c %}
+<div class="card mx-auto" style="max-width:420px"><div class="card-body">
+<h5>{{'Register' if mode=='register' else 'Login'}}</h5>
+<form method="post" class="vstack gap-2">
+{% if mode=='register' %}<input class="form-control" name="name" placeholder="Full name" required>{% endif %}
+<input class="form-control" type="email" name="email" placeholder="Email" required>
+<input class="form-control" type="password" name="password" placeholder="Password" required>
+{% if mode=='register' %}
+<select class="form-select" name="role" id="role"><option value="citizen">Citizen</option><option value="manager">Government manager</option></select>
+<div id="mg" class="vstack gap-2" style="display:none">
+<select class="form-select" name="department">{% for d in DEPTS %}<option>{{d}}</option>{% endfor %}</select>
+<input class="form-control" name="lat" placeholder="Area centre latitude"><input class="form-control" name="lng" placeholder="Area centre longitude">
+<input class="form-control" name="radius" placeholder="Service radius km (default 5)"></div>
+<script>role.onchange=()=>mg.style.display=role.value=='manager'?'flex':'none'</script>{% endif %}
+<button class="btn btn-dark">Submit</button></form></div></div>{% endblock %}

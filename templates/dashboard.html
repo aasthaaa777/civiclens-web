@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block c %}
+<h4>Dashboard</h4>
+{% if rep %}<div class="alert alert-secondary">Your reputation: <b>{{rep.score if rep.score is not none else 'n/a'}}{% if rep.score is not none %}%{% endif %}</b>
+· fulfilled {{rep.passed}} · failed/overdue {{rep.failed}} (more unfulfilled tasks = lower reputation)</div>{% endif %}
+<div class="row mb-3"><div class="col-md-6"><canvas id="c1"></canvas></div><div class="col-md-6"><canvas id="c2"></canvas></div></div>
+<table class="table table-sm bg-white"><tr><th>#</th><th>Category</th><th>Address</th><th>Severity</th><th>Verified</th><th>Status</th><th>Created</th></tr>
+{% for r in rows %}<tr><td><a href="{{url_for('view',rid=r.id)}}">{{r.id}}</a></td><td>{{r.category}}</td><td>{{r.address or ''}}</td><td>{{r.severity}}</td><td>+{{r.conf}}</td><td>{{r.status}}</td><td>{{r.created_at}}</td></tr>{% endfor %}</table>{% endblock %}
+{% block s %}<script>
+new Chart(c1,{type:'doughnut',data:{labels:{{st.keys()|list|tojson}},datasets:[{data:{{st.values()|list|tojson}}}]},options:{plugins:{title:{display:true,text:'By status'}}}});
+new Chart(c2,{type:'bar',data:{labels:{{ct.keys()|list|tojson}},datasets:[{label:'Reports',data:{{ct.values()|list|tojson}}}]},options:{plugins:{title:{display:true,text:'By category'}}}});
+</script>{% endblock %}
